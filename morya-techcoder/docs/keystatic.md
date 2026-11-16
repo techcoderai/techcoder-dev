@@ -87,6 +87,8 @@ Hero image and its alt text are optional; the alt falls back to the title.
   `public/content/blog/<article-slug>/` and referenced automatically.
 - **Inside the article:** in the body, use the "+" menu → Image, or paste/drag a
   file. The dialog asks for **alt text** (required) and a **caption** (optional).
+  Uploads get unique filenames, so pasting several files named `image.png`
+  won't replace the earlier images.
 
 Uploads to the two image *fields* (the hero `thumbnail` and `seo.ogImage`)
 keep their original filenames when an article is saved.
