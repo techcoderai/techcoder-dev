@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import rehypePrettyCode, { type Options as PrettyCodeOptions } from "rehype-pretty-code";
 import { mdxComponents } from "@/content/mdx-components";
 import { rehypeImageSize } from "@/content/rehype-image-size";
+import { rejectUnsafeMutation } from "@/lib/engagement/server";
 
 /**
  * Syntax highlighting runs at build time via Shiki, so articles ship

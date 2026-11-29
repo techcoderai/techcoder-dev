@@ -1,0 +1,266 @@
+---
+title: 'How to Run a Local LLM in VS Code: Beginner''s Guide '
+excerpt: >-
+  Set up a free, private AI coding assistant in VS Code using Ollama and
+  Continue. Beginner-friendly steps, hardware requirements, and an honest
+  verdict.
+category: AI
+tags:
+  - Local LLM
+  - AI Assistance
+author: team-techcoder
+date: 2026-10-15
+updated: 2026-10-15
+draft: false
+featured: true
+priority: 3
+difficulty: Beginner
+prerequisites: []
+review: {}
+seo:
+  title: 'How to Run a Local LLM in VS Code: Beginner''s Guide '
+  description: >-
+    Set up a free, private AI coding assistant in VS Code using Ollama and
+    Continue. Beginner-friendly steps, hardware requirements, and an honest
+    verdict.
+  noindex: false
+---
+You can get a working AI coding assistant running entirely on your own computer in about 20 minutes, plus download time.&#x20;
+
+Install Ollama to run the model, download a coding model, add the Continue extension to VS Code, then point Continue at your local model. Everything runs offline, your code never leaves your machine, and there's no subscription. Here's exactly how.
+
+## Why run an AI coding assistant locally?
+
+The strongest reason is **privacy**. With a cloud assistant, every file you open is context sent to someone else's servers, a non-starter for client code, anything under NDA, or regulated work. With a local model, your code stays on your disk.
+
+The rest is convenience: it works on a plane, no subscription or rate limit, and you can swap models in seconds instead of waiting for a vendor to adopt a new one.
+
+One honest caveat before you invest the time. A model running on your laptop won't match the best cloud models on hard, multi-file reasoning. It's excellent at the bread-and-butter work — autocomplete, tests, explaining unfamiliar code, routine refactors. Straight verdict on that trade-off further down.
+
+## What you'll need
+
+Memory is the only real constraint. 16GB of RAM is the comfortable threshold. You can do this with 8GB, but you'll be limited to small models and chat quality drops off noticeably. A dedicated NVIDIA GPU or an Apple Silicon Mac gets you much faster responses.
+
+| **Your machine**                   | **Model size to use** | **What to expect**                     |
+| ---------------------------------- | --------------------- | -------------------------------------- |
+| 8GB RAM, no GPU                    | 3B                    | Usable for chat; autocomplete will lag |
+| 16GB RAM, or 16GB+ Apple Silicon   | 7B                    | The sweet spot for most people         |
+| 8GB VRAM NVIDIA (e.g. 3070, 4060)  | 7B, fully on GPU      | Fast and genuinely responsive          |
+| 12GB VRAM (e.g. 3060 12GB, 4070)   | 14B                   | Noticeably smarter than 7B             |
+| 24GB+ VRAM, or 32GB+ Apple Silicon | 30–32B                | Strong; rarely need the cloud          |
+
+Apple Silicon Macs punch above their weight because the CPU and GPU share one pool of unified memory, so a 16GB MacBook Air often beats a Windows laptop with the same RAM and no GPU. And every model you download will be *quantized* — compression that cuts it to roughly a third of full-precision size for a small quality cost, which is why a 7-billion-parameter model is about 4.7GB on disk instead of \~14GB. You don't need to think about it beyond picking a row from the table.
+
+You'll also need VS Code and disk space: \~5GB for a 7B model, \~19GB for a 30B.
+
+## Step 1: Install Ollama
+
+Two tools can run a model locally. First is **Ollama** is a lightweight background service you drive from the terminal; another is **LM Studio** - a full graphical app.&#x20;
+
+* Pick Ollama if you're fine with a terminal and want something that stays out of the way;&#x20;
+
+- LM Studio if you'd rather prefer GUI clicks than typing.&#x20;
+
+This guide uses Ollama, with a condensed LM Studio walkthrough near the end.
+
+Go to [**ollama.com/download**](https://ollama.com/download) and grab the installer for your OS. On macOS and Windows, it's a normal installer. Alternatively, you can install using the commands below as well.
+
+<Tabs>
+  <Tab label="Windows">
+    irm [https://ollama.com/install.ps1](https://ollama.com/install.ps1) | iex
+  </Tab>
+
+  <Tab label="Linux">
+    curl -fsSL [https://ollama.com/install.sh](https://ollama.com/install.sh) | sh
+  </Tab>
+
+  <Tab label="MacOS">
+    curl -fsSL [https://ollama.com/install.sh](https://ollama.com/install.sh) | sh
+  </Tab>
+</Tabs>
+
+Now confirm the service is actually *running*, not just installed.&#x20;
+
+* Open `http://localhost:11434` in a browser and look for **"Ollama is running."**&#x20;
+* Or run `ollama list` — an empty list is fine; an error is not. (`ollama --version` only proves the client installed, so it isn't a real check.) Port `11434` is how VS Code will reach it later.
+
+Two gotchas. The desktop app starts its own background server, so running `ollama serve` on top of it fails with "address already in use" — use one or the other. And on Windows, Ollama starts with the app, so if nothing responds after a reboot, launch it from the Start menu.
+
+## Step 2: Download a coding model
+
+Now pull a model. Use the terminal:
+
+```bash
+ollama pull qwen3.5:4b
+```
+
+That's a 4.7GB download — budget 5 to 15 minutes depending on your connection.&#x20;
+
+<Badge text="Note" variant="primary" />&#x20;
+
+Check the [**Ollama library**](https://ollama.com/search) for the current best coding model and pull an appropriate model. This space moves fast, and newer models have likely landed since.
+
+Pick based on your hardware:
+
+| **Your machine**         | **Model to pull** | **Download size** |
+| ------------------------ | ----------------- | ----------------- |
+| 8GB RAM                  | qwen3.5:4b        | \~2.5 GB          |
+| 16GB RAM / Apple Silicon | qwen3.5:9b        | \~5.5 GB          |
+| 12GB VRAM                | qwen3.5:9b        | \~5.5 GB          |
+| 24GB+ VRAM               | qwen3.5:35b-a3b   | \~20 GB           |
+
+Why a coding-specific model rather than a general one?&#x20;
+
+These are trained on far more code, so they're better at what you'll actually ask — following a codebase's conventions, writing idiomatic tests, knowing a library's API surface. A general chat model of the same size reasons about code noticeably worse.
+
+Before wiring up VS Code, talk to the model directly so you know it works:
+
+```bash
+ollama run qwen3.5:4b
+```
+
+Ask it something — "write a Python function that debounces a callback" — and you should see a response stream back. Type `/bye` to exit. If that worked, the hard part is done.
+
+## Step 3: Install the Continue extension
+
+Open VS Code, go to Extensions (`Ctrl+Shift+X` / `Cmd+Shift+X`), and search for **Continue**. Install the one published by [**Continue**](https://marketplace.visualstudio.com/items?itemName=Continue.continue) — there are lookalikes, so check the publisher.&#x20;
+
+A Continue icon appears in the sidebar after installation. You may be prompted to sign in or connect a hosted account; skip it. Running a local model requires no account or API key.
+
+![](/content/blog/local-llm-vscode-setup/fee8593e-3f40-4d58-9945-bcff379e5189-image.png)
+
+## Step 4: Connect Continue to your local model
+
+Continue is configured through a YAML file in your home directory:
+
+* **Windows:** `C:\Users\<your-username>\.continue\config.yaml`
+* **macOS / Linux:** `~/.continue/config.yaml`
+
+If it doesn't exist yet, the gear icon in the Continue sidebar has an "open config file" option that creates it. Or run the commands to create it
+
+* `code $env:USERPROFILE\.continue\config.yaml` (Windows)&#x20;
+
+- `code ~/.continue/config.yaml` (macOS, Linux).&#x20;
+
+If you get a **"command not found: code"** error, you need to **add Visual Studio Code to your system's PATH.**
+
+Don't create it in Notepad on Windows — it'll silently save as `config.yaml.txt` and nothing will work.
+
+Replace the contents with this:
+
+```yaml
+name: Main Config
+version: 1.0.0
+schema: v1
+models: 
+  - name: Local ollama model
+    provider: ollama
+    model: qwen3.5:latest   # ← must match your `ollama list` output exactly
+    roles:
+      - chat
+      - edit
+      - apply
+```
+
+Four things that trip people up:
+
+1. **The model name must match exactly.** Run `ollama list` and copy the name verbatim, including the tag after the colon. "qwen2.5-coder" and "qwen2.5-coder:7b" are not interchangeable.
+2. **Don't add `/v1` to the Ollama address.** If you set `apiBase` at all, use `http://localhost:11434` with no `/v1` suffix. The native Ollama provider doesn't want it, and adding it is a common cause of silent failure. LM Studio is the opposite — its OpenAI-compatible endpoint *does* need `/v1`, as you'll see below.
+3. **Older tutorials show a `config.json` file.** Continue moved to YAML. If you find a guide with a JSON config block, it's out of date — the keys changed too, not just the format.
+4. **Raise the context window.** Ollama's default context is small, so long files get silently truncated before the model sees them — which is why people conclude local models are dumb when they're really just working blind. Go to Ollama settings and increase the context window.
+
+Save the file and open the Continue sidebar. "*Local ollama model*" should appear in the model selector at the bottom of the input box — pick it, then ask something about a file you have open. If you get an answer, you have a working local AI assistant.
+
+![](/content/blog/local-llm-vscode-setup/22b77113-cc39-48df-9260-a8d31706bc79-image.png)
+
+## Prefer a graphical app? Use LM Studio instead
+
+If the terminal isn't your thing, LM Studio does the same job through a UI. Download it from **lmstudio.ai** and use the **Discover** tab to find a coding model. Its best beginner feature is a badge on each model telling you whether it fits in your machine's memory — far friendlier than guessing from parameter counts.
+
+Once downloaded, start the local server from the developer panel in the left sidebar and flip the status toggle to **Running**.&#x20;
+
+![](/content/blog/local-llm-vscode-setup/image.png)
+
+Then point Continue at it — this is the whole config file, replacing what you had:
+
+```yaml
+name: Local Assistant
+version: 0.0.1
+schema: v1
+models:
+  - name: LM Studio Model
+    provider: lmstudio
+    model: qwen2.5-coder-7b-instruct   # ← must match LM Studio's model ID
+    apiBase: http://localhost:1234/v1
+    roles: [chat, edit, apply]
+```
+
+Two gotchas. The server has to be *running* — close LM Studio and Continue stops working. And the model identifier must match what the server reports, which is often not the friendly name in the UI. Visit `http://localhost:1234/v1/models` to see the exact string.
+
+## Is a local LLM good enough to replace GitHub Copilot?
+
+Straight answer: for most everyday work, yes — with real limits worth knowing going in.
+
+A 7B coding model handles code understanding, test writing, docstrings, routine refactors, and "explain this function" about as well as a paid assistant. On that work, the gap is small enough that most people stop noticing it after a week. A 30B model on a 24GB GPU narrows it further — enough that routine work rarely sends you back to the cloud.
+
+Where local loses: reasoning across many files at once, knowledge of the latest updates or very new libraries, and long agentic tasks where one small mistake compounds. Without a GPU, it's also simply slower — fine for chat, frustrating for autocomplete.
+
+One precision note on privacy: your *code* stays local, but Continue sends anonymous usage telemetry by default and Ollama checks for updates. For a genuinely silent setup, turn telemetry off in VS Code settings (search "Continue telemetry"), then verify by working with wifi off.
+
+If you handle proprietary code, want offline capability, or object to a subscription, local is clearly worth it. If you're on an 8GB laptop with no GPU and want the best suggestions with zero setup, pay for Copilot. The honest answer for many people is both — local for private work, cloud for the hard problems.
+
+## Troubleshooting
+
+**Your model isn't in Continue's dropdown.** Almost always a name mismatch. Run `ollama list` and copy the name character for character, tag included.
+
+**"Connection refused" or no response.** The Ollama server isn't running. Visit `http://localhost:11434` — you should see "Ollama is running." If not, start the desktop app or run `ollama serve`.
+
+**Chat preamble appears inline in your code.** Same cause: a conversational model in the autocomplete slot. Swap in a `-base` variant.
+
+**Everything is painfully slow.** The model is too big for your memory and has spilled onto CPU, or your GPU was never engaged. Run `ollama ps` to see the GPU/CPU split. If it's mostly CPU, drop a size tier.
+
+**"Model requires more system memory than is available."** Exactly what it says — pull the next size down.
+
+**`ollama pull` fails with a certificate error.** You're behind a proxy or TLS-inspecting firewall. Try another network, or ask whoever runs yours to whitelist the Ollama registry.
+
+**A config copied from another tutorial won't load.** That post was using the old `config.json` format. Use the YAML above.
+
+## Frequently asked questions
+
+### How much RAM do I need to run a local LLM?
+
+16GB is the comfortable minimum for a 7B coding model, which is where most people should start. 8GB works with a 3B model but limits quality. For 30B-class models, you want 24GB+ of VRAM or a 32GB+ unified-memory Mac.
+
+### Can I run a local LLM without a GPU?
+
+Yes. Models run on CPU and system RAM, just more slowly. A modern laptop CPU handles a 3B–7B model well enough for chat. Autocomplete is where the lack of a GPU hurts most, since it needs sub-second responses.
+
+### Is this really free?
+
+The software and models are free and open-weight, with no subscription. The real costs are your setup time, disk space, and electricity — plus a GPU if you want 30B-class performance.
+
+### Does Continue work completely offline?
+
+Yes, for the coding itself. Once the extension and model are downloaded, no code needs the internet — switch off your wifi and keep working. Continue's anonymous telemetry is the one exception, and it's disableable.
+
+### Ollama or LM Studio — which should a beginner use?
+
+LM Studio for a graphical app and its model-compatibility badges; Ollama if you're fine with a terminal and want something scriptable. Both work with Continue for chat and edits, but Ollama is smoother for tab autocomplete and runs in the background, while LM Studio must stay open.
+
+### What's the best local model for coding on 8GB of RAM?
+
+A 3B coding model is the realistic ceiling — useful for autocomplete and simple questions, but manage expectations on complex refactoring. Pair it with a 1.5B base model for completion.
+
+### Why is my local LLM so slow?
+
+Usually the model is too large for available memory, so part of it runs on CPU. Check `ollama ps`. Dropping one size tier typically restores speed, and a smaller model that responds instantly beats a bigger one you wait on.
+
+### Can I use a local model and GitHub Copilot together?
+
+Yes, and many people do. Install both, but disable Copilot's inline suggestions if you want Continue handling autocomplete, so the two don't compete. Local for sensitive work, cloud for the hard problems.
+
+## Where to go next
+
+To go deeper, I've written separately about [how much RAM and VRAM you actually need](#), [choosing between Ollama and LM Studio](#), and [which local coding models are worth your disk space right now](#).
+
+Got this running? Tell me in the comments what hardware you're on and what speeds you're seeing — I keep this guide updated, and real numbers from readers make it better.
