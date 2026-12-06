@@ -1,5 +1,6 @@
 import { config, collection, fields } from "@keystatic/core";
 import { categoryOptions } from "@/lib/categories";
+import { uniqueImageFilename } from "@/lib/keystatic-image";
 import { mdxEditorComponents } from "@/content/keystatic-components";
 
 /**
@@ -240,6 +241,7 @@ export default config({
             image: {
               directory: IMAGE_DIR,
               publicPath: IMAGE_PUBLIC_PATH,
+              transformFilename: uniqueImageFilename,
               schema: {
                 alt: fields.text({
                   label: "Alt text",
