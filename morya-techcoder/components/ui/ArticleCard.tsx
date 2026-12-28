@@ -4,6 +4,7 @@ import { Clock, ArrowUpRight } from "lucide-react";
 import { cn, formatDate } from "@/lib/utils";
 import type { BlogPostSummary } from "@/types/blog";
 import { categoryColors, CATEGORIES } from "@/lib/categories";
+import ArticleArtwork from "@/components/ui/ArticleArtwork";
 
 const RECENT_POST_CUTOFF = Date.now() - 7 * 86400000;
 
@@ -58,9 +59,7 @@ function HeroCard({ post, className }: { post: BlogPostSummary; className?: stri
               sizes="(max-width: 768px) 100vw, 60vw"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-tc-bg-elevated to-tc-bg-secondary flex items-center justify-center">
-              <span className="font-heading text-9xl font-black text-tc-text/[0.035] tracking-tighter select-none">TC</span>
-            </div>
+            <ArticleArtwork category={post.category} />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
@@ -111,7 +110,8 @@ function FeaturedCard({ post, className, index }: { post: BlogPostSummary; class
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-tc-bg-elevated to-tc-bg-secondary flex items-center justify-center">
+            <div className="absolute inset-0 flex items-center justify-center">
+              <ArticleArtwork category={post.category} />
               {index !== undefined && (
                 <span className="article-stamp">{String(index + 1).padStart(2, "0")}</span>
               )}
@@ -162,6 +162,7 @@ function HorizontalCard({ post, className, index }: { post: BlogPostSummary; cla
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
+              <ArticleArtwork category={post.category} />
               {index !== undefined && (
                 <span className="font-heading font-black text-3xl text-tc-text/10 tracking-tighter select-none">
                   {String(index + 1).padStart(2, "0")}

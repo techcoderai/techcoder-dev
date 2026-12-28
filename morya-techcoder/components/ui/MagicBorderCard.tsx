@@ -4,6 +4,7 @@ import { ArrowRight, Clock } from "lucide-react";
 import { cn, formatDate } from "@/lib/utils";
 import type { PostSummary } from "@/types/blog";
 import CategoryBadge from "@/components/ui/CategoryBadge";
+import ArticleArtwork from "@/components/ui/ArticleArtwork";
 
 const RECENT_POST_CUTOFF = Date.now() - 7 * 86400000;
 
@@ -53,11 +54,7 @@ export default function MagicBorderCard({ post, size = "default", className }: P
               }
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-tc-bg-elevated">
-              <span className="font-heading text-5xl font-black text-tc-text/[0.04] select-none tracking-tighter">
-                TC
-              </span>
-            </div>
+            <ArticleArtwork category={post.category} />
           )}
 
           {/* Category accent wash — subtle on larger carousel cards */}

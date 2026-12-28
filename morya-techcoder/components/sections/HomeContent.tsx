@@ -9,6 +9,7 @@ import { cn, formatDate } from "@/lib/utils";
 import MagicBorderCard from "@/components/ui/MagicBorderCard";
 import ArticleCard from "@/components/ui/ArticleCard";
 import CategoryBadge from "@/components/ui/CategoryBadge";
+import ArticleArtwork from "@/components/ui/ArticleArtwork";
 import type { PostSummary } from "@/types/blog";
 
 /** Code-split the infinite carousel so its client JS isn't in the homepage critical path. */
@@ -118,7 +119,7 @@ function FeaturedAsymmetric({ posts }: { posts: PostSummary[] }) {
                 sizes="(max-width: 1024px) 100vw, 60vw"
               />
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-tc-bg-elevated to-tc-bg-secondary" />
+              <ArticleArtwork category={lead.category} />
             )}
             {/* Deep bottom scrim so title/meta stay legible on busy/bright covers */}
             <div
@@ -194,9 +195,7 @@ function RankedList({ posts }: { posts: PostSummary[] }) {
                   sizes="80px"
                 />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-tc-text/10 font-heading font-black text-lg">
-                  TC
-                </div>
+                <ArticleArtwork category={post.category} />
               )}
             </div>
             <div className="min-w-0 flex-1">
@@ -245,9 +244,7 @@ function EditorialGrid({ posts }: { posts: PostSummary[] }) {
                   sizes="(max-width: 640px) 100vw, 40vw"
                 />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="font-heading text-5xl font-black text-tc-text/[0.04]">TC</span>
-                </div>
+                <ArticleArtwork category={post.category} />
               )}
             </div>
             <div className="flex flex-col flex-1 p-5 sm:p-6 justify-center">
