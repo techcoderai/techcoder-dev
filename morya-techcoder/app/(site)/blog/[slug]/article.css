@@ -108,7 +108,7 @@
    backgrounds span the full width of the block, including when it scrolls. */
 .prose-tc pre[data-language] { padding-inline: 0; }
 .prose-tc pre[data-language] code { display: grid; }
-.prose-tc [data-line] {
+.prose-tc pre [data-line] {
   padding-inline: 1.25rem;
   border-left: 2px solid transparent;
 }
