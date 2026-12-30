@@ -180,7 +180,7 @@ function RankedList({ posts }: { posts: PostSummary[] }) {
             <span
               className={cn(
                 "shrink-0 font-heading font-black text-2xl sm:text-3xl tabular-nums tracking-tighter w-10 text-center",
-                i === 0 ? "text-tc-primary" : "text-tc-border-strong"
+                "text-tc-primary"
               )}
             >
               {String(i + 1).padStart(2, "0")}
